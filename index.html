@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard</title>
+  <style>
+    :root {
+      --blush: #f2c4ce;
+      --sage: #b5c9b7;
+      --cream: #fdf6ee;
+      --text: #3a3a3a;
+      --muted: #888;
+      --card: #ffffff;
+      --border: #e8e0d8;
+      --accent: #c97b8a;
+      --accent2: #7a9e7e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Top Nav ── */
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav .logo {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    nav .view-toggle {
+      display: flex;
+      gap: 8px;
+    }
+    nav .view-toggle button {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: white;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    nav .view-toggle button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    nav .date {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* ── Layout ── */
+    .desktop-view {
+      display: grid;
+      grid-template-columns: 240px 1fr 260px;
+      gap: 20px;
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .mobile-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* ── Cycle Card ── */
+    .cycle-card {
+      background: linear-gradient(135deg, #fce4ec, #fdf6ee);
+      border-color: var(--blush);
+    }
+    .cycle-phase {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .cycle-day {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .cycle-bar-wrap {
+      background: #f0e0e4;
+      border-radius: 20px;
+      height: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .cycle-bar {
+      height: 8px;
+      border-radius: 20px;
+      background: linear-gradient(to right, var(--blush), var(--accent));
+      width: 52%;
+    }
+    .cycle-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .cycle-tag {
+      background: #fce4ec;
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+    }
+
+    /* ── Energy ── */
+    .energy-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .energy-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      width: 60px;
+    }
+    .energy-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .dot.filled { background: var(--accent); }
+    .dot.half { background: var(--blush); }
+
+    /* ── Weekly Overview ── */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .day-header {
+      text-align: center;
+    }
+    .day-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .day-num {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--text);
+    }
+    .day-num.today {
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto;
+    }
+    .event-block {
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+    .event-block.calendar { background: #e8f5e9; color: #4a7c50; border-left: 3px solid var(--accent2); }
+    .event-block.errand   { background: #fff3e0; color: #8a6020; border-left: 3px solid #f0a830; }
+    .event-block.social   { background: #ede7f6; color: #5e35b1; border-left: 3px solid #9575cd; }
+    .event-block.dinner   { background: #fce4ec; color: var(--accent); border-left: 3px solid var(--blush); }
+    .event-block.empty    { background: var(--cream); color: var(--muted); font-style: italic; min-height: 32px; }
+
+    .add-btn {
+      background: none;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 5px 0;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+    }
+    .add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Right Sidebar ── */
+    .meal-item {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .meal-item:last-child { border-bottom: none; }
+    .meal-day {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .meal-name {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .meal-tag {
+      font-size: 0.7rem;
+      color: var(--accent2);
+      margin-top: 2px;
+    }
+
+    /* ── Grocery ── */
+    .grocery-section {
+      margin-bottom: 14px;
+    }
+    .grocery-section-title {
+      font-size: 0.72rem;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+    .grocery-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 0.85rem;
+    }
+    .grocery-item input[type="checkbox"] {
+      accent-color: var(--accent2);
+      width: 15px; height: 15px;
+      cursor: pointer;
+    }
+    .grocery-item label { cursor: pointer; }
+    .grocery-item input:checked + label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* ── Left Sidebar ── */
+    .today-summary .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .today-summary .summary-item:last-child { border-bottom: none; }
+    .summary-icon {
+      font-size: 1rem;
+      min-width: 22px;
+    }
+    .summary-text strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 1px;
+    }
+
+    /* ── Mobile ── */
+    .mobile-day-header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .mobile-day-header .big-date {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    .mobile-day-header .day-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .mobile-events .event-block {
+      margin-bottom: 8px;
+    }
+    .mobile-events .event-time {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .desktop-view { display: none; }
+    }
+
+    /* toggle via JS */
+    .show-mobile .desktop-view { display: none !important; }
+    .show-mobile .mobile-view  { display: flex !important; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">✦ My Week</div>
+  <div class="view-toggle">
+    <button class="active" onclick="setView('desktop')">Weekly</button>
+    <button onclick="setView('mobile')">Today</button>
+  </div>
+  <div class="date">Monday, July 14, 2025</div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     DESKTOP / WEEKLY VIEW
+════════════════════════════════════════ -->
+<div class="desktop-view">
+
+  <!-- Left Sidebar -->
+  <div style="display:flex; flex-direction:column; gap:16px;">
+
+    <!-- Cycle -->
+    <div class="card cycle-card">
+      <div class="card-title">Cycle Tracker</div>
+      <div class="cycle-phase">Follicular Phase</div>
+      <div class="cycle-day">Day 9 of 28</div>
+      <div class="cycle-bar-wrap"><div class="cycle-bar"></div></div>
+      <div class="cycle-tags">
+        <span class="cycle-tag">↑ Energy</span>
+        <span class="cycle-tag">Sociable</span>
+        <span class="cycle-tag">Focus ✓</span>
+      </div>
+      <div class="energy-row">
+        <span class="energy-label">Energy</span>
+        <div class="energy-dots">
+          <div class="dot filled"></div><div class="dot filled"></div>
+          <div class="dot filled"></div><div class="dot filled"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+      <div class="energy-row">
+        <span class="energy-label">Mood</span>
+        <div class="energy-dots">
+          <div class="dot filled"></div><div class="dot filled"></div>
+          <div class="dot filled"></div><div class="dot half"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today at a Glance -->
+    <div class="card today-summary">
+      <div class="card-title">Today at a Glance</div>
+      <div class="summary-item">
+        <span class="summary-icon">📅</span>
+        <div class="summary-text">
+          <strong>9:00 AM</strong>
+          Lorem ipsum standup
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-icon">🛒</span>
+        <div class="summary-text">
+          <strong>Errand</strong>
+          Farmer's market pickup
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-icon">🍽</span>
+        <div class="summary-text">
+          <strong>Dinner</strong>
+          Lemon herb chicken
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-icon">🌙</span>
+        <div class="summary-text">
+          <strong>Note</strong>
+          High energy day — good for workouts
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main: Weekly Calendar -->
+  <div class="card">
+    <div class="card-title">This Week</div>
+    <div class="week-grid">
+
+      <!-- Mon -->
+      <div class="day-col">
+        <div class="day-header">
+          <div class="day-name">Mon</div>
+          <div class="day-num today">14</div>
+        </div>
+        <div class="event-block calendar">9am – Lorem standup</div>
+        <div class="event-block errand">Farmer's market</div>
+        <div class="event-block dinner">🍋 Lemon chicken</div>
+        <button class="add-btn">+ Add</button>
+      </div>
+
+      <!-- Tue -->
+      <div class="day-col">
+        <div class="day-header">
+          <div class="day-name">Tue</div>
+          <div class="day-num">15</div>
+        </div>
+        <div class="event-block calendar">10am – Dolor meeting</div>
+        <div class="event-block dinner">🥗 Ipsum salad bowl</div>
+        <button class="add-btn">+ Add</button>
+      </div>
+
+      <!-- Wed -->
+      <div class="day-col">
+        <div class="day-header">
+          <div class="day-name">Wed</div>
+          <div class="day-num">16</div>
+        </div>
+        <div class="event-block social">7pm – Dinner w/ friends</div>
+        <div class="event-block errand">Dry cleaning</div>
+        <div class="event-block empty">No dinner planned</div>
+        <button class="add-btn">+ Add</button>
+      </div>
+
+      <!-- Thu -->
+      <div class="day-col">
+        <div class="day-header">
+          <div class="day-name">Thu</div>
+          <div class="day-num">17</div>
+        </div>
+        <div class="event-block calendar">2pm – Sit amet call</div>
+        <div class="event-block dinner">🍝 Pasta pomodoro</div>
+        <button class="add-btn">+ Add</button>
+      </div>
+
+      <!-- Fri -->
+      <div class="day-col">
+        <div class="day-header">
+          <div class="day-name">Fri</div>
+          <div class="day-num">18</div>
+        </div>
+        <div class="event-block errand">Pick up prescriptions</div>
+        <div class="event-block social">6pm – Happy hour</div>
+        <div class="event-block dinner">🍕 Homemade pizza</div>
+        <button class="add-btn">+ Add</button>
+      </div>
+
+      <!-- Sat -->
+      <div class="day-col">
+        <div class="day-header">
+          <div class="day-name">Sat</div>
+          <div class="day-num">19</div>
+        </div>
+        <div class="event-block social">Brunch w/ Lorem</div>
+        <div class="event-block dinner">🥘 Slow cooker stew</div>
+        <button class="add-btn">+ Add</button>
+      </div>
+
+      <!-- Sun -->
+      <div class="day-col">
+        <div class="day-header">
+          <div class="day-name">Sun</div>
+          <div class="day-num">20</div>
+        </div>
+        <div class="event-block errand">Meal prep</div>
+        <div class="event-block dinner">🍜 Ramen night</div>
+        <button class="add-btn">+ Add</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Right Sidebar -->
+  <div style="display:flex; flex-direction:column; gap:16px;">
+
+    <!-- Meal Plan -->
+    <div class="card">
+      <div class="card-title">Meal Plan</div>
+      <div class="meal-item">
+        <span class="meal-day">Monday</span>
+        <span class="meal-name">Lemon Herb Chicken</span>
+        <span class="meal-tag">↑ Protein · 35 min</span>
+      </div>
+      <div class="meal-item">
+        <span class="meal-day">Tuesday</span>
+        <span class="meal-name">Ipsum Grain Salad Bowl</span>
+        <span class="meal-tag">Vegetarian · 15 min</span>
+      </div>
+      <div class="meal-item">
+        <span class="meal-day">Wednesday</span>
+        <span class="meal-name">— Eating out</span>
+        <span class="meal-tag">No cook</span>
+      </div>
+      <div class="meal-item">
+        <span class="meal-day">Thursday</span>
+        <span class="meal-name">Pasta Pomodoro</span>
+        <span class="meal-tag">Quick · 20 min</span>
+      </div>
+      <div class="meal-item">
+        <span class="meal-day">Friday</span>
+        <span class="meal-name">Homemade Pizza</span>
+        <span class="meal-tag">Fun cook · 45 min</span>
+      </div>
+    </div>
+
+    <!-- Grocery List -->
+    <div class="card">
+      <div class="card-title">Grocery List</div>
+
+      <div class="grocery-section">
+        <div class="grocery-section-title">Produce</div>
+        <div class="grocery-item"><input type="checkbox" id="g1"><label for="g1">Lemons (3)</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g2"><label for="g2">Cherry tomatoes</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g3" checked><label for="g3">Baby spinach</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g4"><label for="g4">Fresh basil</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g5"><label for="g5">Garlic (1 head)</label></div>
+      </div>
+
+      <div class="grocery-section">
+        <div class="grocery-section-title">Protein</div>
+        <div class="grocery-item"><input type="checkbox" id="g6"><label for="g6">Chicken thighs (2 lbs)</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g7"><label for="g7">Eggs (1 dozen)</label></div>
+      </div>
+
+      <div class="grocery-section">
+        <div class="grocery-section-title">Pantry</div>
+        <div class="grocery-item"><input type="checkbox" id="g8" checked><label for="g8">Olive oil</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g9"><label for="g9">Pasta (spaghetti)</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g10"><label for="g10">Canned San Marzano tomatoes</label></div>
+        <div class="grocery-item"><input type="checkbox" id="g11"><label for="g11">Pizza dough (or flour)</label></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MOBILE / TODAY VIEW
+════════════════════════════════════════ -->
+<div class="mobile-view">
+
+  <div class="mobile-day-header">
+    <div class="big-date">Mon, Jul 14</div>
+    <div class="day-label">Follicular Phase · Day 9 · High energy ↑</div>
+  </div>
+
+  <!-- Cycle snippet -->
+  <div class="card cycle-card">
+    <div class="card-title">Cycle</div>
+    <div class="cycle-phase">Follicular — Day 9</div>
+    <div class="cycle-bar-wrap" style="margin-top:8px"><div class="cycle-bar"></div></div>
+    <div class="cycle-tags" style="margin-top:8px">
+      <span class="cycle-tag">↑ Energy</span>
+      <span class="cycle-tag">Sociable</span>
+      <span class="cycle-tag">Good focus</span>
+    </div>
+  </div>
+
+  <!-- Today's Events -->
+  <div class="card">
+    <div class="card-title">Today's Schedule</div>
+    <div class="mobile-events">
+      <div class="event-time">9:00 AM</div>
+      <div class="event-block calendar">Lorem ipsum standup</div>
+      <div class="event-time" style="margin-top:8px">Morning</div>
+      <div class="event-block errand">🛒 Farmer's market pickup</div>
+      <div class="event-time" style="margin-top:8px">Dinner</div>
+      <div class="event-block dinner">🍋 Lemon Herb Chicken · 35 min</div>
+    </div>
+  </div>
+
+  <!-- Today's Grocery Needs -->
+  <div class="card">
+    <div class="card-title">Grab Today</div>
+    <div class="grocery-item"><input type="checkbox" id="m1"><label for="m1">Lemons (3)</label></div>
+    <div class="grocery-item"><input type="checkbox" id="m2"><label for="m2">Chicken thighs (2 lbs)</label></div>
+    <div class="grocery-item"><input type="checkbox" id="m3"><label for="m3">Fresh basil</label></div>
+    <div class="grocery-item"><input type="checkbox" id="m4" checked><label for="m4">Olive oil ✓ have it</label></div>
+  </div>
+
+  <!-- Note -->
+  <div class="card" style="background: linear-gradient(135deg,#e8f5e9,#fdf6ee); border-color: var(--sage);">
+    <div class="card-title">Cycle Note</div>
+    <p style="font-size:0.88rem; line-height:1.6; color: #4a7c50;">
+      High energy phase — great day for a workout, social plans, or tackling a big task. Lorem ipsum dolor sit amet.
+    </p>
+  </div>
+
+</div>
+
+<script>
+  function setView(view) {
+    const btns = document.querySelectorAll('.view-toggle button');
+    btns[0].classList.toggle('active', view === 'desktop');
+    btns[1].classList.toggle('active', view === 'mobile');
+    document.body.classList.toggle('show-mobile', view === 'mobile');
+  }
+
+  // Auto-switch to mobile on small screens
+  if (window.innerWidth <= 768) setView('mobile');
+</script>
+
+</body>
+</html>
